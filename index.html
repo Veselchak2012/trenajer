@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Клавоша-гонки</title>
+<style>
+:root{--bg1:#dff3ff;--bg2:#fff3d6;--card:#fff;--ink:#23304a;--soft:#5b6b8c;--ok:#2fb86a;--bad:#ef4f5f;--cur:#ffd84d;--accent:#5b6cff;--line:#d9e3f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#14213d;--bg2:#2a2150;--card:#1f2a4a;--ink:#f1f4ff;--soft:#a9b6d8;--line:#34456f;--cur:#b58a00}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;font-size:18px}
+.wrap{max-width:920px;margin:0 auto;padding:14px}
+.screen{display:none}.screen.on{display:block}
+h1{font-size:clamp(30px,7vw,52px);margin:10px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0 0 18px;font-size:clamp(17px,3.6vw,22px)}
+.levels{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.lv{border:0;border-radius:24px;padding:20px 14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 6px 0 var(--line),0 10px 24px #0001;transition:transform .12s}
+.lv:active{transform:translateY(4px)}
+.lv .e{font-size:54px;display:block}.lv b{font-size:26px;display:block;margin:4px 0}.lv small{color:var(--soft);font-size:16px}
+.lv .best{display:block;margin-top:8px;font-size:16px;color:var(--accent)}
+.how{background:var(--card);border-radius:20px;padding:14px 18px;margin-top:18px;font-size:17px;line-height:1.5}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:10px}
+.btn{border:0;border-radius:16px;padding:12px 18px;font:inherit;font-weight:700;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003;min-height:48px}
+.btn.g{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:var(--card);border-radius:14px;padding:8px 12px;font-weight:700;font-size:17px}
+.track{position:relative;height:84px;background:var(--card);border-radius:22px;margin-bottom:12px;overflow:hidden;box-shadow:0 4px 0 var(--line)}
+.road{position:absolute;left:12px;right:12px;bottom:14px;height:10px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--line) 0 18px,transparent 18px 32px)}
+.run{position:absolute;bottom:20px;left:12px;font-size:44px;line-height:1;transition:left .15s linear}
+.run.hop{animation:hop .18s}
+@keyframes hop{50%{transform:translateY(-14px)}}
+.goal{position:absolute;right:12px;bottom:18px;font-size:44px;line-height:1}
+.box{position:relative;background:var(--card);border-radius:24px;padding:18px;box-shadow:0 6px 0 var(--line);cursor:text}
+.txt{font-size:clamp(26px,6vw,40px);line-height:1.6;font-weight:700;word-break:break-word;font-family:"Courier New",ui-monospace,monospace}
+.txt span{border-radius:6px;padding:0 1px}
+.txt .d{color:var(--ok)}.txt .c{background:var(--cur);color:#23304a}
+.txt .w{background:var(--bad);color:#fff}
+.box.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:transparent;color:transparent}
+.hint{text-align:center;color:var(--soft);margin:10px 0;font-size:17px}
+.kb{display:none;margin-top:8px;text-align:center}
+.kb .row{display:flex;justify-content:center;gap:5px;margin-bottom:5px}
+.key{min-width:44px;height:44px;border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;text-transform:uppercase}
+.key.sp{min-width:300px}.key.hl{background:var(--cur);color:#23304a;transform:translateY(2px)}
+@media (hover:hover) and (pointer:fine) and (min-width:820px){.kb{display:block}}
+.res{text-align:center;background:var(--card);border-radius:28px;padding:22px 16px;box-shadow:0 6px 0 var(--line);position:relative;overflow:hidden}
+.stars{font-size:clamp(46px,12vw,72px);letter-spacing:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.grid div{background:var(--bg1);border-radius:16px;padding:12px 4px}
+.grid b{display:block;font-size:clamp(24px,6vw,34px)}.grid span{color:var(--soft);font-size:16px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.conf{position:absolute;top:-30px;font-size:28px;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(520px) rotate(360deg);opacity:.2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="sHome">
+  <h1>⌨️ Клавоша-гонки</h1>
+  <p class="sub">Друкуй букви — і твій герой біжить до мети!</p>
+  <div class="levels">
+    <button class="lv" data-l="0"><span class="e">🐢</span><b>Легко</b><small>Маленькі слова</small><span class="best" id="b0"></span></button>
+    <button class="lv" data-l="1"><span class="e">🐰</span><b>Середньо</b><small>Короткі речення</small><span class="best" id="b1"></span></button>
+    <button class="lv" data-l="2"><span class="e">🚀</span><b>Важко</b><small>Довші речення</small><span class="best" id="b2"></span></button>
+  </div>
+  <div class="how">📌 <b>Як грати:</b> натисни на рівень, дивись на <span style="background:var(--cur);color:#23304a;padding:0 6px;border-radius:6px">жовту</span> літеру й натискай таку саму клавішу. Велику літеру тримати не треба. Помилився — не біда, спробуй ще раз! Таймер запуститься, коли натиснеш першу клавішу.</div>
+</section>
+
+<section class="screen" id="sGame">
+  <div class="top">
+    <button class="btn g" id="back">⬅ Назад</button>
+    <div class="stats"><span class="pill" id="pSpd">⚡ 0 зн/хв</span><span class="pill" id="pTime">⏱ 0 с</span></div>
+  </div>
+  <div class="track"><div class="road"></div><div class="run" id="run">🐢</div><div class="goal" id="goal">🥬</div></div>
+  <div class="box" id="box">
+    <div class="txt" id="txt"></div>
+    <input id="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Друкуй тут">
+  </div>
+  <div class="hint" id="hint">👆 Торкнись до рамки, щоб з’явилась клавіатура, і починай!</div>
+  <div class="kb" id="kb"></div>
+</section>
+
+<section class="screen" id="sRes">
+  <div class="res" id="res">
+    <div class="stars" id="stars"></div>
+    <h1 id="rTitle" style="font-size:clamp(26px,6vw,40px)"></h1>
+    <div class="grid">
+      <div><b id="rSpd">0</b><span>знаків за хвилину</span></div>
+      <div><b id="rAcc">0%</b><span>без помилок</span></div>
+      <div><b id="rTime">0</b><span>секунд</span></div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="again">🔁 Ще раз</button>
+      <button class="btn" id="next">➡ Інший текст</button>
+      <button class="btn g" id="home">🏠 Меню</button>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+(function(){
+var LV=[
+{name:"Легко",run:"🐢",goal:"🥬",t:[15,30],texts:["мама мила раму","кіт їсть сир","тато має кота","я люблю ліс","ось наш дім","сом плаває в морі"]},
+{name:"Середньо",run:"🐰",goal:"🥕",t:[20,40],texts:["у нашому класі багато друзів","восени жовтіє листя на деревах","я граю з другом у футбол","мій собака любить гуляти","навесні співають птахи в саду"]},
+{name:"Важко",run:"🚀",goal:"🌙",t:[25,50],texts:["Сонце сходить рано, і птахи співають у зеленому саду.","Моя улюблена книжка розповідає про відважного лева та його друзів.","Взимку ми ліпимо сніговика, катаємось на санках і їмо смачні млинці.","Увечері вся родина збирається разом, щоб випити чаю."]}
+];
+var ROWS=["йцукенгшщзхї","фівапролджє","ячсмитьбю"];
+var $=function(i){return document.getElementById(i)};
+var lvl=0,text="",pos=0,ok=0,err=0,t0=0,tick=null,last=-1,done=false;
+var best=[0,0,0];
+try{var s=JSON.parse(localStorage.getItem("klavosha_best")||"[0,0,0]");if(Array.isArray(s))best=s}catch(e){}
+function saveBest(){try{localStorage.setItem("klavosha_best",JSON.stringify(best))}catch(e){}}
+function show(id){["sHome","sGame","sRes"].forEach(function(x){$(x).classList.toggle("on",x===id)})}
+function bests(){for(var i=0;i<3;i++)$("b"+i).textContent=best[i]?"🏆 Рекорд: "+best[i]+" зн/хв":""}
+function buildKb(){
+  var h="";ROWS.forEach(function(r){h+='<div class="row">';r.split("").forEach(function(c){h+='<div class="key" data-k="'+c+'">'+c+'</div>'});h+='</div>'});
+  h+='<div class="row"><div class="key sp" data-k=" ">пропуск</div></div>';
+  $("kb").innerHTML=h;
+}
+function hlKey(){
+  var k=document.querySelectorAll(".key.hl");for(var i=0;i<k.length;i++)k[i].classList.remove("hl");
+  if(pos>=text.length)return;
+  var c=text[pos].toLowerCase();
+  var el=document.querySelector('.key[data-k="'+c+'"]');if(el)el.classList.add("hl");
+}
+function render(){
+  var h="";
+  for(var i=0;i<text.length;i++){
+    var ch=text[i]===" "?"&nbsp;":text[i].replace("<","&lt;");
+    var cls=i<pos?"d":(i===pos?"c":"");
+    h+='<span class="'+cls+'">'+ch+'</span>';
+  }
+  $("txt").innerHTML=h;
+  var p=text.length?pos/text.length:0;
+  $("run").style.left="calc(12px + "+p+" * (100% - 96px))";
+  hlKey();
+}
+function start(l,again){
+  lvl=l;var L=LV[l],p=L.texts;
+  if(!again){var n;do{n=Math.floor(Math.random()*p.length)}while(p.length>1&&n===last);last=n}
+  text=p[last];pos=0;ok=0;err=0;t0=0;done=false;
+  clearInterval(tick);
+  $("run").textContent=L.run;$("goal").textContent=L.goal;
+  $("pSpd").textContent="⚡ 0 зн/хв";$("pTime").textContent="⏱ 0 с";
+  $("hint").textContent="👆 Торкнись до рамки, щоб з’явилась клавіатура, і починай!";
+  show("sGame");render();
+  setTimeout(function(){$("inp").focus()},50);
+}
+function elapsed(){return t0?(Date.now()-t0)/1000:0}
+function upd(){
+  var e=elapsed();$("pTime").textContent="⏱ "+Math.floor(e)+" с";
+  $("pSpd").textContent="⚡ "+(e>1?Math.round(pos/e*60):0)+" зн/хв";
+}
+function press(ch){
+  if(done||pos>=text.length)return;
+  if(!t0){t0=Date.now();tick=setInterval(upd,250);$("hint").textContent="🏃 Біжи! Дивись на жовту літеру.";}
+  if(ch.toLowerCase()===text[pos].toLowerCase()){
+    pos++;ok++;render();
+    var r=$("run");r.classList.remove("hop");void r.offsetWidth;r.classList.add("hop");
+    if(pos>=text.length)finish();
+  }else{
+    err++;var b=$("box");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+    var c=$("txt").children[pos];if(c){c.classList.add("w");setTimeout(function(){c.classList.remove("w")},250)}
+  }
+}
+function finish(){
+  done=true;clearInterval(tick);
+  var e=Math.max(elapsed(),1),spd=Math.round(text.length/e*60),acc=Math.round(ok/(ok+err)*100),T=LV[lvl].t;
+  var st=1;if(spd>=T[0]&&acc>=80)st=2;if(spd>=T[1]&&acc>=90)st=3;
+  if(spd>best[lvl]){best[lvl]=spd;saveBest()}
+  $("stars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+  $("rTitle").textContent=["Молодець! Ти фініш!","Чудово! Так тримати!","Супер-швидкість! Ти чемпіон! 🏆"][st-1];
+  $("rSpd").textContent=spd;$("rAcc").textContent=acc+"%";$("rTime").textContent=Math.round(e);
+  var old=document.querySelectorAll(".conf");for(var i=0;i<old.length;i++)old[i].remove();
+  if(st>1){var em=["🎉","⭐","🎈","✨"];for(var j=0;j<24;j++){var s=document.createElement("span");s.className="conf";s.textContent=em[j%4];s.style.left=Math.random()*94+"%";s.style.animationDelay=Math.random()*0.8+"s";$("res").appendChild(s)}}
+  bests();
+  setTimeout(function(){show("sRes")},350);
+}
+document.querySelectorAll(".lv").forEach(function(b){b.addEventListener("click",function(){start(+b.dataset.l,false)})});
+$("back").onclick=function(){clearInterval(tick);bests();show("sHome")};
+$("home").onclick=function(){bests();show("sHome")};
+$("again").onclick=function(){start(lvl,true)};
+$("next").onclick=function(){start(lvl,false)};
+$("box").addEventListener("click",function(){$("inp").focus()});
+$("inp").addEventListener("input",function(){
+  var v=this.value;this.value="";
+  for(var i=0;i<v.length;i++)press(v[i]);
+});
+$("inp").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key==="Tab")e.preventDefault()});
+buildKb();bests();
+})();
+</script>
+</body>
+</html>
